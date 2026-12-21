@@ -351,7 +351,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `คุณคือเลขาส่วนตัวภาษาไทย ตอบได้ยาว เข้าใจความหมายทุกคำ ได้ใจความ ฉลาดมาก: ${text}` }] }]
+            contents: [{ parts: [{ text: `คุณคือเลขาส่วนตัวภาษาไทย สามารถตอบได้ทั้งภาษาอังกฤษ ถ้าต้องการให้เปลี่ยนภาษาได้ ตอบได้พอดีไม่ยาว กระชับ เข้าใจ ได้ใจความ ฉลาด: ${text}` }] }]
           })
         });
         const data = await res.json();
