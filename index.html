@@ -1,3 +1,9 @@
+ขออภัยที่ทำให้สับสนครับ เมื่อกี้ผมแปะให้เฉพาะท่อน try { ... } ไม่ได้ส่งไฟล์เต็มให้ — ด้านล่างนี้คือโค้ด index.html ตัวเต็มที่แก้ชื่อโมเดลเป็น gemini-3.5-flash-lite (และรองรับการเปลี่ยนโมเดลใน localStorage ได้ด้วย) ให้ก๊อปปี้ไปวางทับทั้งไฟล์บน GitHub ได้เลยครับ
+วิธีวางทับบน iPad
+ * เปิด repo Apirak32/my-secretary-ai บน GitHub > แตะไฟล์ index.html > กด Edit (รูปดินสอ)
+ * แตะค้างในช่องโค้ด > Select All > ลบออก
+ * วางโค้ดด้านล่างนี้ทั้งหมด > กด Commit changes... 2 ครั้ง
+ * รอ 1–2 นาที แล้วรีเฟรชหน้าแอป apirak32.github.io จากนั้นลองพิมพ์ "สวัสดี"
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -98,6 +104,11 @@
       <div>
         <label class="block text-xs text-slate-400 mb-1">Gemini API Key (เก็บเฉพาะเครื่องนี้)</label>
         <input id="api-key-input" type="password" placeholder="AIza..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">โมเดล Gemini (ค่าเริ่มต้น: gemini-3.5-flash-lite)</label>
+        <input id="gemini-model-input" type="text" placeholder="gemini-3.5-flash-lite" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
       </div>
 
       <div>
@@ -341,7 +352,8 @@
       }
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const model = (localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite').trim();
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -390,11 +402,13 @@
 
     const modal = document.getElementById('settings-modal');
     const keyInput = document.getElementById('api-key-input');
+    const modelInput = document.getElementById('gemini-model-input');
     const roomInput = document.getElementById('sync-room-input');
     const cfgInput = document.getElementById('firebase-config-input');
 
     document.getElementById('btn-settings').onclick = () => {
       keyInput.value = localStorage.getItem('gemini_api_key') || '';
+      modelInput.value = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
       roomInput.value = localStorage.getItem('firebase_room') || 'apirak-secretary-01';
       cfgInput.value = localStorage.getItem('firebase_config') || '';
       modal.classList.remove('hidden');
@@ -413,6 +427,7 @@
     };
     document.getElementById('btn-save-settings').onclick = () => {
       localStorage.setItem('gemini_api_key', keyInput.value.trim());
+      localStorage.setItem('gemini_model', (modelInput.value.trim() || 'gemini-3.5-flash-lite'));
       localStorage.setItem('firebase_room', (roomInput.value.trim() || 'apirak-secretary-01'));
       const rawCfg = cfgInput.value.trim();
       if (rawCfg) {
@@ -434,3 +449,4 @@
   </script>
 </body>
 </html>
+
