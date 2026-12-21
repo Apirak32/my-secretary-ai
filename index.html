@@ -298,8 +298,12 @@
             contents: [{ parts: [{ text: `คุณคือเลขาส่วนตัวภาษาไทย ตอบสั้น กระชับ ได้ใจความ: ${text}` }] }]
           })
         });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่ได้รับคำตอบจาก API';
+                const data = await res.json();
+        if (data.error) {
+          appendChat(`Error (${data.error.code || res.status}): ${data.error.message}`);
+          return;
+        }
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่ได้รับข้อความตอบกลับ (อาจติดตัวกรองความปลอดภัย)';
         appendChat(reply);
       } catch (err) {
         appendChat('เกิดข้อผิดพลาดในการเรียก Gemini API: ' + err.message);
