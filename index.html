@@ -1,9 +1,3 @@
-ขออภัยที่ทำให้สับสนครับ เมื่อกี้ผมแปะให้เฉพาะท่อน try { ... } ไม่ได้ส่งไฟล์เต็มให้ — ด้านล่างนี้คือโค้ด index.html ตัวเต็มที่แก้ชื่อโมเดลเป็น gemini-3.5-flash-lite (และรองรับการเปลี่ยนโมเดลใน localStorage ได้ด้วย) ให้ก๊อปปี้ไปวางทับทั้งไฟล์บน GitHub ได้เลยครับ
-วิธีวางทับบน iPad
- * เปิด repo Apirak32/my-secretary-ai บน GitHub > แตะไฟล์ index.html > กด Edit (รูปดินสอ)
- * แตะค้างในช่องโค้ด > Select All > ลบออก
- * วางโค้ดด้านล่างนี้ทั้งหมด > กด Commit changes... 2 ครั้ง
- * รอ 1–2 นาที แล้วรีเฟรชหน้าแอป apirak32.github.io จากนั้นลองพิมพ์ "สวัสดี"
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -357,7 +351,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `คุณคือเลขาส่วนตัวภาษาไทย ตอบสั้น กระชับ ได้ใจความ: ${text}` }] }]
+            contents: [{ parts: [{ text: `คุณคือเลขาส่วนตัวภาษาไทย ตอบได้ยาว เข้าใจความหมายทุกคำ ได้ใจความ ฉลาดมาก: ${text}` }] }]
           })
         });
         const data = await res.json();
