@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Secretary AI - เลขาส่วนตัว</title>
 
-  <!-- PWA / iOS Home Screen Meta -->
   <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,29 +26,26 @@
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 glass border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+  <header class="sticky top-0 z-30 bg-slate-900/90 glass border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white">AI</div>
       <div>
         <h1 class="text-sm font-semibold leading-tight">My Secretary AI</h1>
-        <p id="pwa-status" class="text-[11px] text-slate-400">กำลังเตรียมระบบ PWA...</p>
+        <p id="sync-status" class="text-[11px] text-slate-400">โหมดในเครื่อง (Local Only)</p>
       </div>
     </div>
     <div class="flex items-center gap-2">
       <button id="btn-notify" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium">เปิดแจ้งเตือน</button>
-      <button id="btn-settings" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium">ตั้งค่า API</button>
+      <button id="btn-settings" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium">ตั้งค่า API & Sync</button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
-    <!-- Left: Tasks & Appointments -->
     <section class="lg:col-span-1 space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-semibold text-sm">รายการงาน (To-Do)</h2>
-          <span id="task-count" class="text-xs text-slate-400">0 งาน</span>
+          <span id="task-count" class="text-xs text-slate-400">0 งานค้าง</span>
         </div>
         <div class="flex gap-2 mb-3">
           <input id="task-input" type="text" placeholder="เพิ่มงานใหม่..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
@@ -72,7 +68,6 @@
       </div>
     </section>
 
-    <!-- Right: AI Chat & Thai Voice -->
     <section class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col min-h-[460px]">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div>
@@ -96,21 +91,39 @@
     </section>
   </main>
 
-  <!-- Settings Modal -->
   <div id="settings-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3">
-      <h3 class="font-semibold">ตั้งค่า Gemini API Key</h3>
-      <p class="text-xs text-slate-400">คีย์จะถูกเก็บไว้ในเครื่องของคุณ (localStorage) เท่านั้น</p>
-      <input id="api-key-input" type="password" placeholder="AIza..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btn-close-settings" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs">ยกเลิก</button>
-        <button id="btn-save-settings" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-xs font-medium">บันทึก</button>
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-semibold">ตั้งค่า Gemini API & Firebase Sync</h3>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Gemini API Key (เก็บเฉพาะเครื่องนี้)</label>
+        <input id="api-key-input" type="password" placeholder="AIza..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">รหัสห้องซิงก์ (Sync Room ID - ใช้ชื่อเดียวกันทุกเครื่อง)</label>
+        <input id="sync-room-input" type="text" placeholder="เช่น apirak-secretary-01" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Firebase Config (วางเป็น JSON object)</label>
+        <textarea id="firebase-config-input" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono"></textarea>
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <button id="btn-clear-firebase" class="px-3 py-1.5 rounded-lg bg-rose-950 text-rose-300 text-xs">ปิด Sync</button>
+        <div class="flex gap-2">
+          <button id="btn-close-settings" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs">ยกเลิก</button>
+          <button id="btn-save-settings" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-xs font-medium">บันทึก & เชื่อมต่อ</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <script>
-    // 1) Inline Manifest (Data URI)
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
     const manifestObj = {
       name: 'My Secretary AI - เลขาส่วนตัว',
       short_name: 'My Secretary',
@@ -124,39 +137,32 @@
         { src: 'https://cdn-icons-png.flaticon.com/512/4712/4712109.png', sizes: '512x512', type: 'image/png' }
       ]
     };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-    const manifestUrl = URL.createObjectURL(manifestBlob);
-    document.getElementById('pwa-manifest').href = manifestUrl;
+    document.getElementById('pwa-manifest').href = URL.createObjectURL(
+      new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' })
+    );
 
-    // 2) Inline Service Worker (Blob URL - อาจถูกบล็อกในบางเบราว์เซอร์/บริบท)
-    const swCode = `
-      const CACHE = 'secretary-single-v1';
-      self.addEventListener('install', e => {
-        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
-        self.skipWaiting();
-      });
-      self.addEventListener('fetch', e => {
-        if (e.request.method !== 'GET') return;
-        e.respondWith(fetch(e.request).catch(() => caches.match('./')));
-      });
-    `;
-    const pwaStatusEl = document.getElementById('pwa-status');
-    if ('serviceWorker' in navigator) {
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl)
-        .then(() => { pwaStatusEl.textContent = 'PWA พร้อมใช้งาน (Inline SW)'; })
-        .catch(() => { pwaStatusEl.textContent = 'โหมดเว็บ (แนะนำใช้ sw.js แยกบน GitHub)'; });
-    }
-
-    // 3) Local State & Helpers
     const store = {
-      get: (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d)),
+      get: (k, d) => {
+        try { return JSON.parse(localStorage.getItem(k) ?? JSON.stringify(d)); }
+        catch { return d; }
+      },
       set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
     };
+
     let tasks = store.get('sec_tasks', []);
     let appts = store.get('sec_appts', []);
     let notifiedIds = new Set(store.get('sec_notified', []));
+
+    let db = null;
+    let syncDocRef = null;
+    let unsubscribeSync = null;
+    let isApplyingRemote = false;
+
+    const syncStatusEl = document.getElementById('sync-status');
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
 
     function playBeep() {
       try {
@@ -175,13 +181,58 @@
 
     function pushAlert(title, body) {
       playBeep();
-      appendChat('🔔 **แจ้งเตือน:** ' + title + (body ? ' — ' + body : ''));
+      appendChat('🔔 แจ้งเตือน: ' + title + (body ? ' — ' + body : ''));
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification(title, { body });
       }
     }
 
-    // 4) Tasks UI
+    async function pushToCloud() {
+      if (!syncDocRef || isApplyingRemote) return;
+      try {
+        syncStatusEl.textContent = 'กำลังซิงก์...';
+        await setDoc(syncDocRef, { tasks, appts, updatedAt: Date.now() }, { merge: true });
+        syncStatusEl.textContent = 'ซิงก์ Firestore แล้ว';
+      } catch (err) {
+        syncStatusEl.textContent = 'ซิงก์พลาด: ' + err.code;
+      }
+    }
+
+    function connectFirestore() {
+      if (unsubscribeSync) { unsubscribeSync(); unsubscribeSync = null; }
+      db = null; syncDocRef = null;
+
+      const rawConfig = localStorage.getItem('firebase_config') || '';
+      const roomId = (localStorage.getItem('firebase_room') || 'default-room').trim();
+      if (!rawConfig) { syncStatusEl.textContent = 'โหมดในเครื่อง (Local Only)'; return; }
+
+      try {
+        const cfg = JSON.parse(rawConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        db = getFirestore(app);
+        syncDocRef = doc(db, 'secretaries', roomId);
+
+        syncStatusEl.textContent = `กำลังเชื่อมต่อห้อง ${roomId}...`;
+        unsubscribeSync = onSnapshot(syncDocRef, (snap) => {
+          if (!snap.exists()) { pushToCloud(); return; }
+          const data = snap.data();
+          isApplyingRemote = true;
+          if (Array.isArray(data.tasks)) tasks = data.tasks;
+          if (Array.isArray(data.appts)) appts = data.appts;
+          store.set('sec_tasks', tasks);
+          store.set('sec_appts', appts);
+          renderTasks();
+          renderAppts();
+          isApplyingRemote = false;
+          syncStatusEl.textContent = `ซิงก์เรียลไทม์ (${roomId})`;
+        }, (err) => {
+          syncStatusEl.textContent = 'Firestore error: ' + err.code;
+        });
+      } catch {
+        syncStatusEl.textContent = 'Firebase Config ไม่ถูกต้อง';
+      }
+    }
+
     function renderTasks() {
       const ul = document.getElementById('task-list');
       document.getElementById('task-count').textContent = `${tasks.filter(t => !t.done).length} งานค้าง`;
@@ -196,14 +247,16 @@
       `).join('');
       store.set('sec_tasks', tasks);
     }
-    window.toggleTask = (i) => { tasks[i].done = !tasks[i].done; renderTasks(); };
-    window.deleteTask = (i) => { tasks.splice(i, 1); renderTasks(); };
+
+    window.toggleTask = (i) => { tasks[i].done = !tasks[i].done; renderTasks(); pushToCloud(); };
+    window.deleteTask = (i) => { tasks.splice(i, 1); renderTasks(); pushToCloud(); };
 
     function addTask(text) {
       const clean = (text || '').trim();
       if (!clean) return;
-      tasks.unshift({ text: clean, done: false });
+      tasks.unshift({ id: `${Date.now()}`, text: clean, done: false });
       renderTasks();
+      pushToCloud();
     }
 
     document.getElementById('task-add').onclick = () => {
@@ -212,7 +265,6 @@
       el.value = '';
     };
 
-    // 5) Appointments & Reminder Loop
     function renderAppts() {
       const ul = document.getElementById('appt-list');
       appts.sort((a, b) => new Date(a.time) - new Date(b.time));
@@ -227,7 +279,8 @@
       `).join('');
       store.set('sec_appts', appts);
     }
-    window.deleteAppt = (i) => { appts.splice(i, 1); renderAppts(); };
+
+    window.deleteAppt = (i) => { appts.splice(i, 1); renderAppts(); pushToCloud(); };
 
     document.getElementById('appt-add').onclick = () => {
       const title = document.getElementById('appt-title').value.trim();
@@ -236,6 +289,7 @@
       appts.push({ id: `${Date.now()}-${Math.random()}`, title, time });
       document.getElementById('appt-title').value = '';
       renderAppts();
+      pushToCloud();
     };
 
     document.getElementById('btn-notify').onclick = async () => {
@@ -257,16 +311,12 @@
       });
     }, 30000);
 
-    // 6) Chat + Gemini API
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
     function appendChat(text, isUser = false) {
       const log = document.getElementById('chat-log');
       const div = document.createElement('div');
       div.className = isUser
         ? 'bg-indigo-600 text-white rounded-2xl p-3 max-w-[85%] ml-auto'
-        : 'bg-slate-800/80 rounded-2xl p-3 max-w-[85%]';
+        : 'bg-slate-800/80 rounded-2xl p-3 max-w-[85%] whitespace-pre-wrap';
       div.textContent = text;
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
@@ -284,9 +334,9 @@
         return;
       }
 
-      const apiKey = localStorage.getItem('gemini_api_key') || '';
+      const apiKey = (localStorage.getItem('gemini_api_key') || '').trim();
       if (!apiKey) {
-        appendChat('ยังไม่ได้ตั้งค่า Gemini API Key กดปุ่ม "ตั้งค่า API" ด้านบนเพื่อใส่คีย์ครับ');
+        appendChat('ยังไม่ได้ตั้งค่า Gemini API Key กดปุ่ม "ตั้งค่า API & Sync" ด้านบนเพื่อใส่คีย์ครับ');
         return;
       }
 
@@ -298,15 +348,15 @@
             contents: [{ parts: [{ text: `คุณคือเลขาส่วนตัวภาษาไทย ตอบสั้น กระชับ ได้ใจความ: ${text}` }] }]
           })
         });
-                const data = await res.json();
-        if (data.error) {
-          appendChat(`Error (${data.error.code || res.status}): ${data.error.message}`);
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          appendChat(`Error (${data?.error?.code || res.status}): ${data?.error?.message || JSON.stringify(data)}`);
           return;
         }
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่ได้รับข้อความตอบกลับ (อาจติดตัวกรองความปลอดภัย)';
         appendChat(reply);
       } catch (err) {
-        appendChat('เกิดข้อผิดพลาดในการเรียก Gemini API: ' + err.message);
+        appendChat('เชื่อมต่อไม่ได้: ' + err.message);
       }
     }
 
@@ -319,7 +369,6 @@
       if (e.key === 'Enter') document.getElementById('btn-send').click();
     });
 
-    // 7) Thai Voice Command
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const voiceBtn = document.getElementById('btn-voice');
     const voiceStatus = document.getElementById('voice-status');
@@ -327,10 +376,7 @@
       const rec = new SpeechRec();
       rec.lang = 'th-TH';
       rec.interimResults = false;
-      voiceBtn.onclick = () => {
-        voiceStatus.textContent = 'กำลังฟังภาษาไทย...';
-        rec.start();
-      };
+      voiceBtn.onclick = () => { voiceStatus.textContent = 'กำลังฟังภาษาไทย...'; rec.start(); };
       rec.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
         voiceStatus.textContent = `ได้ยิน: ${transcript}`;
@@ -342,23 +388,49 @@
       voiceBtn.onclick = () => alert('เบราว์เซอร์นี้ยังไม่รองรับ Web Speech API');
     }
 
-    // 8) Settings Modal
     const modal = document.getElementById('settings-modal');
     const keyInput = document.getElementById('api-key-input');
+    const roomInput = document.getElementById('sync-room-input');
+    const cfgInput = document.getElementById('firebase-config-input');
+
     document.getElementById('btn-settings').onclick = () => {
       keyInput.value = localStorage.getItem('gemini_api_key') || '';
+      roomInput.value = localStorage.getItem('firebase_room') || 'apirak-secretary-01';
+      cfgInput.value = localStorage.getItem('firebase_config') || '';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     };
-    document.getElementById('btn-close-settings').onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
-    document.getElementById('btn-save-settings').onclick = () => {
-      localStorage.setItem('gemini_api_key', keyInput.value.trim());
+    document.getElementById('btn-close-settings').onclick = () => {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    };
+    document.getElementById('btn-clear-firebase').onclick = () => {
+      localStorage.removeItem('firebase_config');
+      cfgInput.value = '';
+      connectFirestore();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+    document.getElementById('btn-save-settings').onclick = () => {
+      localStorage.setItem('gemini_api_key', keyInput.value.trim());
+      localStorage.setItem('firebase_room', (roomInput.value.trim() || 'apirak-secretary-01'));
+      const rawCfg = cfgInput.value.trim();
+      if (rawCfg) {
+        try {
+          JSON.parse(rawCfg);
+          localStorage.setItem('firebase_config', rawCfg);
+        } catch {
+          return alert('รูปแบบ Firebase Config ไม่ใช่ JSON ที่ถูกต้อง');
+        }
+      }
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      connectFirestore();
     };
 
     renderTasks();
     renderAppts();
+    connectFirestore();
   </script>
 </body>
 </html>
