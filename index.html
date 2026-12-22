@@ -150,7 +150,7 @@
       <button data-tab="tasks" class="top-tab soft-pill px-4 py-2 rounded-full font-medium shrink-0">งานค้าง <span id="pill-task-count" class="opacity-75">0</span></button>
       <button data-tab="appts" class="top-tab soft-pill px-4 py-2 rounded-full font-medium shrink-0">นัดหมาย <span id="pill-appt-count" class="opacity-75">0</span></button>
       <button class="quick-prompt soft-pill px-3.5 py-2 rounded-full shrink-0" data-q="สรุปงานค้างและนัดหมายของฉัน พร้อมจัดลำดับความสำคัญ">สรุปวันนี้</button>
-      <button class="quick-prompt soft-pill px-3.5 py-2 rounded-full shrink-0" data-q="ช่วยร่างอีเมลเลื่อนประชุมแบบสุภาพสั้นๆ">ร่างอีเมล</button>
+      <button class="quick-prompt soft-pill px-3.5 py-2 rounded-full shrink-0" data-q="วาดภาพโต๊ะทำงานสไตล์มินิมอล แสงเช้า">วาดภาพ</button>
       <button class="quick-prompt soft-pill px-3.5 py-2 rounded-full shrink-0" data-q="ช่วยวางแผนโฟกัสงาน 90 นาทีแรกของวัน">โฟกัส 90 นาที</button>
     </div>
 
@@ -184,12 +184,12 @@
 
         <div id="chat-log" class="flex-1 py-4 space-y-3.5 overflow-y-auto scroll-thin pr-1 text-sm"></div>
 
-        <!-- Always-visible Composer (Input + Voice + Send) -->
+        <!-- Always-visible Composer -->
         <div class="pt-3 border-t space-y-2" style="border-color: var(--line);">
           <div class="flex items-center gap-2">
             <button id="btn-voice-desktop" title="สั่งงานด้วยเสียงภาษาไทย" class="soft-pill w-11 h-11 rounded-full flex items-center justify-center text-base shrink-0">🎤</button>
             <div class="flex-1 rounded-full px-4 py-2.5 flex items-center" style="background: var(--card-soft); border: 1px solid var(--line);">
-              <input id="chat-input" type="text" placeholder="พิมพ์ข้อความหรือ 'เพิ่มงาน ...'" class="w-full bg-transparent text-sm focus:outline-none" />
+              <input id="chat-input" type="text" placeholder="พิมพ์ข้อความ, 'เพิ่มงาน ...' หรือ 'วาดภาพ ...'" class="w-full bg-transparent text-sm focus:outline-none" />
             </div>
             <button id="btn-send" class="px-5 py-3 rounded-full text-xs sm:text-sm font-semibold shrink-0" style="background: var(--brand-grad); color: var(--brand-ink);">ส่ง</button>
           </div>
@@ -269,11 +269,10 @@
   <div id="settings-modal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="soft-card rounded-[28px] max-w-lg w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b" style="border-color: var(--line);">
-        <h3 class="font-bold text-sm">ตั้งค่า API, รูปโปรไฟล์ & Sync</h3>
+        <h3 class="font-bold text-sm">ตั้งค่า API, โมเดลภาพ, รูปโปรไฟล์ & Sync</h3>
         <button id="btn-close-settings" class="text-xs font-medium" style="color: var(--muted);">ปิด</button>
       </div>
 
-      <!-- Avatars -->
       <div class="grid grid-cols-2 gap-3 rounded-2xl p-3" style="background: var(--card-soft);">
         <div class="space-y-1.5">
           <div class="flex items-center gap-2">
@@ -303,8 +302,13 @@
       </div>
 
       <div>
-        <label class="block text-xs mb-1" style="color: var(--muted);">โมเดล Gemini</label>
+        <label class="block text-xs mb-1" style="color: var(--muted);">โมเดล Gemini (แชท)</label>
         <input id="gemini-model-input" type="text" placeholder="gemini-3.5-flash-lite" class="w-full rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none" style="background: var(--card-soft); border: 1px solid var(--line);" />
+      </div>
+
+      <div>
+        <label class="block text-xs mb-1" style="color: var(--muted);">โมเดลสร้างภาพ (Image Model)</label>
+        <input id="gemini-image-model-input" type="text" placeholder="ใส่ชื่อโมเดลสร้างภาพที่เปิดใช้ในบัญชี" class="w-full rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none" style="background: var(--card-soft); border: 1px solid var(--line);" />
       </div>
 
       <div>
@@ -353,10 +357,11 @@
         try { return JSON.parse(localStorage.getItem(k) ?? JSON.stringify(d)); }
         catch { return d; }
       },
-      set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+      set: (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+      }
     };
 
-    // Avatars
     let userAvatar = localStorage.getItem('sec_user_avatar') || DEFAULT_USER_AVATAR;
     let aiAvatar = localStorage.getItem('sec_ai_avatar') || DEFAULT_AI_AVATAR;
     function applyAvatars() {
@@ -384,20 +389,17 @@
     }
     document.getElementById('file-user-avatar').onchange = (e) => {
       readAvatarFile(e.target.files[0], (dataUrl) => {
-        userAvatar = dataUrl;
-        localStorage.setItem('sec_user_avatar', userAvatar);
+        userAvatar = dataUrl; localStorage.setItem('sec_user_avatar', userAvatar);
         applyAvatars(); renderChat();
       });
     };
     document.getElementById('file-ai-avatar').onchange = (e) => {
       readAvatarFile(e.target.files[0], (dataUrl) => {
-        aiAvatar = dataUrl;
-        localStorage.setItem('sec_ai_avatar', aiAvatar);
+        aiAvatar = dataUrl; localStorage.setItem('sec_ai_avatar', aiAvatar);
         applyAvatars(); renderChat();
       });
     };
 
-    // Theme
     const themeBtn = document.getElementById('btn-theme');
     let themeMode = localStorage.getItem('sec_theme_mode') || 'light';
     function applyTheme() {
@@ -421,7 +423,6 @@
     };
     applyTheme();
 
-    // Daily key & midnight reset
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -429,24 +430,25 @@
 
     let tasks = store.get('sec_tasks', []);
     let appts = store.get('sec_appts', []);
-    let archives = store.get('sec_chat_archives', []); // [{ id, dateKey, title, savedAt, messages }]
+    let archives = store.get('sec_chat_archives', []);
     let activeDay = localStorage.getItem('sec_chat_day') || getTodayKey();
     let chatHistory = store.get('sec_chat', [
-      { role: 'ai', text: 'สวัสดีครับ พร้อมจัดการงาน นัดหมาย และตอบคำถามให้ครับ พิมพ์ด้านล่างหรือกดไมค์สั่งงานได้เลย' }
+      { role: 'ai', text: 'สวัสดี พร้อมจัดการงาน นัดหมาย สร้างภาพ และตอบคำถามให้ครับ' }
     ]);
     let isTyping = false;
 
     function archiveCurrentChat(reason = 'บันทึก') {
       const hasUserMsg = chatHistory.some(m => m.role === 'user');
       if (!hasUserMsg) return;
+      const cleanMsgs = chatHistory.slice(-60).map(m => ({ role: m.role, text: m.text }));
       archives.unshift({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         dateKey: activeDay,
         title: `${activeDay} (${reason})`,
         savedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
-        messages: chatHistory.slice(-80)
+        messages: cleanMsgs
       });
-      archives = archives.slice(0, 40);
+      archives = archives.slice(0, 30);
       store.set('sec_chat_archives', archives);
     }
 
@@ -457,7 +459,7 @@
         archiveCurrentChat('เที่ยงคืน');
         activeDay = today;
         localStorage.setItem('sec_chat_day', activeDay);
-        chatHistory = [{ role: 'ai', text: `เริ่มรอบแชทใหม่สำหรับวันที่ ${today} แล้วครับ (ประวัติเมื่อวานถูกเก็บไว้ใน "ประวัติ")` }];
+        chatHistory = [{ role: 'ai', text: `เริ่มรอบแชทใหม่สำหรับวันที่ ${today} แล้วครับ` }];
         store.set('sec_chat', chatHistory);
         renderChat();
       }
@@ -682,19 +684,28 @@
       URL.revokeObjectURL(url);
     };
 
-    // Chat + Typing Dots + Avatars
     const chatLog = document.getElementById('chat-log');
     function renderChat() {
-      const items = chatHistory.map(m => m.role === 'user'
-        ? `<div class="flex items-end justify-end gap-2">
-             <div class="max-w-[78%] px-4 py-2.5 rounded-[20px] rounded-br-sm text-white" style="background: var(--brand-grad);">${escapeHtml(m.text)}</div>
-             <img src="${userAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0" />
-           </div>`
-        : `<div class="flex items-end gap-2">
-             <img src="${aiAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0" />
-             <div class="max-w-[82%] px-4 py-3 rounded-[20px] rounded-bl-sm whitespace-pre-wrap leading-relaxed" style="background: var(--bubble-ai);">${escapeHtml(m.text)}</div>
-           </div>`
-      );
+      const items = chatHistory.map(m => {
+        const imgHtml = m.imageUrl
+          ? `<div class="mt-2 space-y-1.5">
+               <img src="${m.imageUrl}" alt="Generated" class="rounded-2xl max-w-full max-h-80 object-contain border" style="border-color: var(--line);" />
+               <a href="${m.imageUrl}" download="secretary-image.png" class="inline-block text-xs font-semibold underline">ดาวน์โหลดรูป</a>
+             </div>`
+          : '';
+
+        if (m.role === 'user') {
+          return `<div class="flex items-end justify-end gap-2">
+            <div class="max-w-[78%] px-4 py-2.5 rounded-[20px] rounded-br-sm text-white" style="background: var(--brand-grad);">${escapeHtml(m.text)}</div>
+            <img src="${userAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0" />
+          </div>`;
+        }
+        return `<div class="flex items-end gap-2">
+          <img src="${aiAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0" />
+          <div class="max-w-[82%] px-4 py-3 rounded-[20px] rounded-bl-sm whitespace-pre-wrap leading-relaxed" style="background: var(--bubble-ai);">${escapeHtml(m.text)}${imgHtml}</div>
+        </div>`;
+      });
+
       if (isTyping) {
         items.push(`
           <div class="flex items-end gap-2">
@@ -707,11 +718,11 @@
       }
       chatLog.innerHTML = items.join('');
       chatLog.scrollTop = chatLog.scrollHeight;
-      store.set('sec_chat', chatHistory.slice(-80));
+      store.set('sec_chat', chatHistory.slice(-40).map(m => ({ role: m.role, text: m.text })));
     }
 
-    function appendChat(text, isUser = false) {
-      chatHistory.push({ role: isUser ? 'user' : 'ai', text });
+    function appendChat(text, isUser = false, imageUrl = '') {
+      chatHistory.push({ role: isUser ? 'user' : 'ai', text, imageUrl });
       renderChat();
     }
 
@@ -723,7 +734,6 @@
       renderChat();
     };
 
-    // History Modal
     const historyModal = document.getElementById('history-modal');
     function renderHistoryList() {
       const box = document.getElementById('history-list');
@@ -755,6 +765,51 @@
       historyModal.classList.add('hidden'); historyModal.classList.remove('flex');
     };
 
+    async function generateImage(prompt, apiKey) {
+      const imageModel = (localStorage.getItem('gemini_image_model') || '').trim();
+      if (!imageModel) {
+        appendChat('ยังไม่ได้ตั้งค่าโมเดลสร้างภาพ เข้าไปที่ "ตั้งค่า" แล้วกรอกชื่อโมเดลสร้างภาพก่อนครับ', false);
+        return;
+      }
+      isTyping = true;
+      renderChat();
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imageModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+            })
+          }
+        );
+        const data = await res.json();
+        isTyping = false;
+
+        if (!res.ok || data.error) {
+          appendChat(`Image Error (${data?.error?.code || res.status}): ${data?.error?.message || JSON.stringify(data)}`, false);
+          return;
+        }
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const imgPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
+        const inline = imgPart?.inlineData || imgPart?.inline_data;
+        const textPart = parts.find(p => p.text)?.text || `สร้างภาพให้แล้วครับ: ${prompt}`;
+
+        if (!inline?.data) {
+          appendChat(`ไม่ได้รับไฟล์ภาพกลับมา (${textPart})`, false);
+          return;
+        }
+        const mime = inline.mimeType || inline.mime_type || 'image/png';
+        appendChat(textPart, false, `data:${mime};base64,${inline.data}`);
+      } catch (err) {
+        isTyping = false;
+        appendChat('สร้างภาพไม่สำเร็จ: ' + err.message, false);
+      }
+    }
+
     async function handleCommand(raw) {
       const text = (raw || '').trim();
       if (!text || isTyping) return;
@@ -773,6 +828,12 @@
         return;
       }
 
+      const imgMatch = text.match(/^(วาดภาพ|สร้างภาพ|เจนภาพ|draw|image)\s+(.+)/i);
+      if (imgMatch) {
+        await generateImage(imgMatch[2].trim(), apiKey);
+        return;
+      }
+
       isTyping = true;
       renderChat();
 
@@ -784,8 +845,8 @@
         : '';
 
       const styleInst = replyMode === 'detail'
-        ? 'อบละเอียด อธิบาย จัดหัวข้อชัดเจน บทสนทนาที่น่าสนุก'
-        : 'ตอบพอดี กระชับ เข้าใจ ฉลาด ได้ใจความ';
+        ? 'ตอบละเอียด อธิบาย จัดหัวข้อชัดเจน บทสนทนาที่น่าสนุก'
+        : 'อบพอดี กระชับ เข้าใจ ฉลาด ได้ใจความ';
 
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -821,7 +882,6 @@
       btn.onclick = () => handleCommand(btn.dataset.q);
     });
 
-    // Voice (both desktop/iPad & dock)
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const voiceStatus = document.getElementById('voice-status');
     const triggerVoice = () => {
@@ -841,7 +901,6 @@
     document.getElementById('btn-voice-desktop').onclick = triggerVoice;
     document.getElementById('btn-voice-dock').onclick = triggerVoice;
 
-    // Tab switching
     function applyTab(tab = 'chat') {
       document.querySelectorAll('.top-tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
@@ -863,16 +922,17 @@
     });
     window.addEventListener('resize', () => applyTab());
 
-    // Settings Modal
     const modal = document.getElementById('settings-modal');
     const keyInput = document.getElementById('api-key-input');
     const modelInput = document.getElementById('gemini-model-input');
+    const imageModelInput = document.getElementById('gemini-image-model-input');
     const roomInput = document.getElementById('sync-room-input');
     const cfgInput = document.getElementById('firebase-config-input');
 
     const openSettings = () => {
       keyInput.value = localStorage.getItem('gemini_api_key') || '';
       modelInput.value = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
+      imageModelInput.value = localStorage.getItem('gemini_image_model') || '';
       roomInput.value = localStorage.getItem('firebase_room') || 'apirak-secretary-01';
       cfgInput.value = localStorage.getItem('firebase_config') || '';
       applyAvatars();
@@ -889,6 +949,7 @@
       localStorage.setItem('gemini_api_key', keyInput.value.trim());
       const nextModel = (modelInput.value.trim() || 'gemini-3.5-flash-lite');
       localStorage.setItem('gemini_model', nextModel);
+      localStorage.setItem('gemini_image_model', imageModelInput.value.trim());
       document.getElementById('kpi-model').textContent = nextModel;
       localStorage.setItem('firebase_room', (roomInput.value.trim() || 'apirak-secretary-01'));
       const rawCfg = cfgInput.value.trim();
